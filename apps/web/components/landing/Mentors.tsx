@@ -1,123 +1,119 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { ArrowLeftIcon, ArrowRightIcon } from "@phosphor-icons/react/ssr";
-import { InstructorCard } from "@/components/courses/InstructorCard";
+import { useState } from "react";
+import Image from "next/image";
+import { ArrowUpRightIcon } from "@phosphor-icons/react/ssr";
+import { cn } from "@/lib/utils";
 import { InstructorProfileDrawer } from "@/components/courses/InstructorProfileDrawer";
 import { Instructor, mentors } from "@/utils/mock";
 import { Reveal } from "@/components/motion/reveal";
-import { siteButton } from "@/components/site/button";
 import { SectionHeading } from "@/components/site/section-heading";
 
+/**
+ * The mentors as a list of names. On desktop one large portrait beside it
+ * follows the hovered or focused name; on small screens each row carries its
+ * own portrait.
+ */
 export default function Mentors() {
   const [selected, setSelected] = useState<Instructor | null>(null);
-  const rail = useRef<HTMLUListElement>(null);
-  const [edges, setEdges] = useState({ start: true, end: true });
-  // Share of the rail scrolled past, counting the visible part (0..1).
-  const [progress, setProgress] = useState(1);
-
-  useEffect(() => {
-    const element = rail.current;
-    if (!element) return;
-    const update = () => {
-      const { scrollLeft, clientWidth, scrollWidth } = element;
-      setEdges({
-        start: scrollLeft <= 4,
-        end: scrollLeft + clientWidth >= scrollWidth - 4,
-      });
-      setProgress(
-        scrollWidth > 0
-          ? Math.min(1, (scrollLeft + clientWidth) / scrollWidth)
-          : 1,
-      );
-    };
-    update();
-    element.addEventListener("scroll", update, { passive: true });
-    const resize = new ResizeObserver(update);
-    resize.observe(element);
-    return () => {
-      element.removeEventListener("scroll", update);
-      resize.disconnect();
-    };
-  }, []);
-
-  const scroll = (direction: 1 | -1) =>
-    rail.current?.scrollBy({
-      left: direction * rail.current.clientWidth * 0.8,
-      behavior: "smooth",
-    });
-
-  // Every card fits: no controls needed.
-  const scrollable = !(edges.start && edges.end);
+  const [active, setActive] = useState(0);
 
   return (
     <section
       id="mentors"
       aria-labelledby="mentors-heading"
-      className="container-page overflow-hidden py-20 font-site sm:py-28"
+      className="container-page py-20 font-site sm:py-28"
     >
       <Reveal>
         <SectionHeading
           id="mentors-heading"
-          eyebrow="Our mentors"
           title={
             <>
               Learn from <em>working professionals.</em>
             </>
           }
-          description="Meet the trainers who guide you through every class — experienced baristas and bakers with years in the industry."
         />
       </Reveal>
 
-      <Reveal delay={0.1}>
-        <ul
-          ref={rail}
-          aria-label="Mentors"
-          className="scrollbar-hidden -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 sm:-mx-6 sm:scroll-px-6 sm:gap-5 sm:px-6 lg:-mx-10 lg:scroll-px-10 lg:px-10"
-        >
-          {mentors.map((mentor) => (
+      <Reveal
+        delay={0.1}
+        className="grid items-center gap-16 lg:grid-cols-[1fr_minmax(0,25rem)]"
+      >
+        <ul className="border-b border-hairline">
+          {mentors.map((mentor, i) => (
             <li
               key={mentor.name}
-              className="w-[78%] shrink-0 snap-start sm:w-[44%] md:w-[31%] lg:w-[calc((100%-3*1.25rem)/4)]"
+              onPointerEnter={() => setActive(i)}
+              onFocus={() => setActive(i)}
+              className="group relative flex items-center gap-5 border-t border-hairline py-5 lg:py-7"
             >
-              <InstructorCard
-                instructor={mentor}
-                onViewProfile={() => setSelected(mentor)}
-              />
+              {mentor.image ? (
+                <div className="relative h-24 w-20 shrink-0 overflow-hidden bg-surface lg:hidden">
+                  <Image
+                    src={mentor.image}
+                    alt=""
+                    fill
+                    sizes="80px"
+                    className="object-cover object-top"
+                  />
+                </div>
+              ) : null}
+              <div className="min-w-0 flex-1 transition-transform duration-500 ease-out-expo lg:group-hover:translate-x-3">
+                <h3
+                  className={cn(
+                    "font-display text-[1.75rem] leading-[1.05] tracking-[-0.01em] text-ink transition-opacity duration-300 sm:text-4xl lg:text-5xl xl:text-6xl",
+                    i !== active && "lg:opacity-55",
+                  )}
+                >
+                  {mentor.hasProfileCard ? (
+                    // Stretched over the row, so all of it opens the profile.
+                    <button
+                      type="button"
+                      onClick={() => setSelected(mentor)}
+                      className="text-left outline-none after:absolute after:inset-0 focus-visible:after:ring-2 focus-visible:after:ring-clay focus-visible:after:ring-inset"
+                    >
+                      {mentor.name}
+                      <span className="sr-only">, view profile</span>
+                    </button>
+                  ) : (
+                    mentor.name
+                  )}
+                </h3>
+                <p className="mt-2 text-[0.8125rem] leading-snug text-ink-muted">
+                  {mentor.title} · {mentor.yearsExp} yrs experience
+                </p>
+              </div>
+              {mentor.hasProfileCard ? (
+                <ArrowUpRightIcon
+                  aria-hidden
+                  weight="light"
+                  className="size-6 shrink-0 text-ink"
+                />
+              ) : null}
             </li>
           ))}
         </ul>
 
-        {scrollable ? (
-          <div className="mt-8 flex items-center gap-6">
-            <div aria-hidden className="relative h-px flex-1 bg-hairline">
-              <div
-                className="absolute inset-y-0 left-0 bg-ink transition-[width] duration-300"
-                style={{ width: `${Math.max(progress, 0.08) * 100}%` }}
+        <div
+          aria-hidden
+          className="relative hidden aspect-[4/5] overflow-hidden bg-surface lg:block"
+        >
+          {mentors.map((mentor, i) =>
+            mentor.image ? (
+              <Image
+                key={mentor.name}
+                src={mentor.image}
+                alt=""
+                fill
+                sizes="25rem"
+                className={cn(
+                  "object-cover object-top transition-[opacity,scale] duration-700 ease-out-expo motion-reduce:transition-none",
+                  i === active ? "scale-100 opacity-100" : "scale-105 opacity-0",
+                )}
               />
-            </div>
-            <div className="flex gap-1">
-              <button
-                type="button"
-                onClick={() => scroll(-1)}
-                disabled={edges.start}
-                aria-label="Scroll mentors back"
-                className={siteButton({ variant: "outline", size: "icon" })}
-              >
-                <ArrowLeftIcon weight="light" className="size-4" />
-              </button>
-              <button
-                type="button"
-                onClick={() => scroll(1)}
-                disabled={edges.end}
-                aria-label="Scroll mentors forward"
-                className={siteButton({ variant: "outline", size: "icon" })}
-              >
-                <ArrowRightIcon weight="light" className="size-4" />
-              </button>
-            </div>
-          </div>
-        ) : null}
+            ) : null,
+          )}
+        </div>
       </Reveal>
 
       {selected ? (

@@ -3,12 +3,11 @@ import { ArrowRightIcon } from "@phosphor-icons/react/ssr";
 import { cn } from "@/lib/utils";
 
 /**
- * Eyebrow + serif display title for a public section, with an optional
+ * Serif display title for a public section, with an optional
  * intro line and a "View all" link aligned to the title's baseline.
  */
 export function SectionHeading({
   id,
-  eyebrow,
   title,
   description,
   href,
@@ -18,7 +17,6 @@ export function SectionHeading({
 }: {
   /** Put on the h2 so the section can use aria-labelledby. */
   id?: string;
-  eyebrow: string;
   title: React.ReactNode;
   description?: React.ReactNode;
   href?: string;
@@ -36,7 +34,6 @@ export function SectionHeading({
       )}
     >
       <div className="max-w-2xl space-y-4">
-        <p className={cn("eyebrow", light && "text-paper/60")}>{eyebrow}</p>
         <h2
           id={id}
           className={cn(

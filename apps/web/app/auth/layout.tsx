@@ -1,13 +1,10 @@
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeftIcon } from "@phosphor-icons/react/ssr";
+import { cutouts } from "@/components/site/cutouts";
+import { LiquidReveal } from "@/components/site/liquid-reveal";
 import { SiteLogo } from "@/components/site/logo";
-import { siteInfo } from "@/utils/site-info";
 
-const AUTH_IMAGE =
-  "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?q=80&w=1600&auto=format&fit=crop";
-
-/** Form on one half, a photo with a pull quote on the other. */
+/** Form on one half, the hero's cut-out and a line of copy on the other. */
 export default function AuthLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
@@ -34,27 +31,20 @@ export default function AuthLayout({
         </div>
       </div>
 
-      <div className="relative hidden overflow-hidden bg-surface lg:block">
-        <Image
-          src={AUTH_IMAGE}
-          alt="Two cups of latte art raised together over a café table"
-          fill
+      <div className="relative isolate hidden flex-col items-center justify-center gap-6 overflow-hidden bg-surface p-12 lg:flex">
+        <LiquidReveal
+          base={cutouts.cup}
+          reveal={cutouts.pie}
+          label="A cappuccino with latte art that turns into a lattice pie"
+          idle="drift"
+          rings
+          still="split"
           preload
-          sizes="50vw"
-          className="animate-hero-settle object-cover"
+          className="w-[min(100%,36rem,62svh)]"
         />
-        <div
-          aria-hidden
-          className="absolute inset-0 bg-gradient-to-t from-ink/70 via-ink/10 to-transparent"
-        />
-        <blockquote className="absolute inset-x-0 bottom-0 p-12 text-paper xl:p-16">
-          <p className="display max-w-md text-5xl">
-            Every great cup starts with a <em>first lesson.</em>
-          </p>
-          <footer className="mt-5 font-label text-[0.6875rem] tracking-[0.16em] text-paper/75 uppercase">
-            {siteInfo.company.shortName} · Butwal
-          </footer>
-        </blockquote>
+        <p className="display relative max-w-lg text-center text-5xl xl:text-6xl">
+          Every great cup starts with a <em>first lesson.</em>
+        </p>
       </div>
     </main>
   );

@@ -21,7 +21,7 @@ export function CurriculumAccordion({
               <span className="w-20 shrink-0 font-label text-[0.6875rem] tracking-[0.16em] text-ink-muted uppercase">
                 {mod.week}
               </span>
-              <span className="font-display text-2xl leading-tight text-ink sm:text-[1.75rem]">
+              <span className="font-display text-[1.75rem] leading-tight text-ink sm:text-4xl">
                 {mod.title}
               </span>
             </span>

@@ -12,7 +12,7 @@ export const contentType = ogImageContentType;
 export default async function Image() {
   return createOgImage({
     eyebrow: "Barista & bakery academy · Butwal",
-    title: { lead: "Brew. Bake.", em: "Build a career." },
+    title: { lead: "Brew. Bake.", em: "Make it your craft." },
     description:
       "Hands-on barista, bakery and bartending training in Kalikanagar, Rupandehi.",
     detail: siteInfo.admission.cycleLabel,

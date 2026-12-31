@@ -22,7 +22,6 @@ export function InstructorSection({
     <>
       <CourseSectionHeading
         id="course-instructor-heading"
-        eyebrow={isSingle ? "Your instructor" : "Your instructors"}
         title={
           <>
             Meet your <em>{isSingle ? "mentor." : "mentors."}</em>

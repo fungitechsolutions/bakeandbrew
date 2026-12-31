@@ -5,6 +5,10 @@ import { NepaliDatePicker } from "bikram-sambat-react";
 import { formatBsDate, todayBs } from "bikram-sambat-ts";
 import { cn } from "@/lib/utils";
 import { parseBsDateSafe } from "@/lib/bs-date";
+import { BsCalendarSelect } from "./bs-date-picker-select";
+
+// Outside the component, so the calendar's parts keep their identity.
+const calendarParts = { Select: BsCalendarSelect };
 
 type BsDatePickerProps = {
   /** BS date as "YYYY-MM-DD", or "" for no date. */
@@ -101,6 +105,7 @@ export function BsDatePicker({
         placeholder={placeholder}
         disabled={disabled}
         dayShape="square"
+        components={calendarParts}
       />
     </div>
   );

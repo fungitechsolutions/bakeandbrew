@@ -12,7 +12,6 @@ export default function CertificateError({
 }) {
   return (
     <ErrorPageShell
-      eyebrow="Verification"
       title={
         <>
           Unable to load <em>this certificate.</em>
@@ -24,7 +23,7 @@ export default function CertificateError({
           <button
             type="button"
             onClick={reset}
-            className={siteButton({ variant: "pine", size: "lg" })}
+            className={siteButton({ variant: "ticket", size: "lg" })}
           >
             Try again
           </button>

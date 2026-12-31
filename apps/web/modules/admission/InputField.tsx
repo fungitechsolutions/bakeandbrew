@@ -2,7 +2,6 @@ import { useId } from "react";
 import { cn } from "@/lib/utils";
 import {
   admissionErrorClass,
-  admissionIconClass,
   admissionInputClass,
   admissionInputErrorBorder,
   admissionInputNormalBorder,
@@ -11,7 +10,6 @@ import {
 
 export function InputField({
   label,
-  icon: Icon,
   error,
   required,
   className,
@@ -19,7 +17,6 @@ export function InputField({
   ...props
 }: {
   label: string;
-  icon: React.ElementType;
   error?: string;
   required?: boolean;
 } & React.InputHTMLAttributes<HTMLInputElement>) {
@@ -27,15 +24,11 @@ export function InputField({
   const inputId = id ?? generatedId;
 
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-1">
       <label htmlFor={inputId} className={admissionLabelClass}>
         {label}
         {required ? <span className="ml-1 text-clay-deep">*</span> : null}
       </label>
-      <div className="relative">
-        <span className={cn(admissionIconClass, "top-1/2 -translate-y-1/2")}>
-          <Icon className="h-4 w-4" strokeWidth={1.5} />
-        </span>
         <input
           {...props}
           id={inputId}
@@ -46,7 +39,6 @@ export function InputField({
             className,
           )}
         />
-      </div>
       {error ? (
         <p role="alert" className={admissionErrorClass}>
           {error}

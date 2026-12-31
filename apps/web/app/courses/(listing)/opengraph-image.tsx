@@ -13,7 +13,7 @@ export const contentType = ogImageContentType;
 export default async function Image() {
   return createOgImage({
     eyebrow: "Programs · Butwal",
-    title: { lead: "Learn a", em: "craft." },
+    title: { lead: "What will you", em: "make?" },
     description:
       "Four-week barista, bakery and bartending courses, taught by working professionals.",
     detail: `${listedCourses.length} courses`,

@@ -1,13 +1,13 @@
 import { useId } from "react";
+import { PenCircle } from "@/components/site/pen-circle";
 import { cn } from "@/lib/utils";
 import {
   admissionErrorClass,
+  admissionHintClass,
   admissionLabelClass,
-  admissionSegmentActiveClass,
-  admissionSegmentBaseClass,
-  admissionSegmentInactiveClass,
 } from "./admission-styles";
 
+/** One choice out of a few words; the chosen one gets a pen ring. */
 export function TileGroup({
   label,
   options,
@@ -26,37 +26,39 @@ export function TileGroup({
   const labelId = useId();
 
   return (
-    <div className="flex flex-col gap-2.5">
-      <span id={labelId} className={admissionLabelClass}>
+    <div className="flex flex-col gap-2">
+      <p id={labelId} className={admissionLabelClass}>
         {label}
         {required ? <span className="ml-1 text-clay-deep">*</span> : null}
-      </span>
+        <span className={cn(admissionHintClass, "ml-2")}>Pick one</span>
+      </p>
       <div
-        className={cn(
-          // gap-px over a hairline background draws the dividers, even when
-          // the options wrap; growing tiles leave no empty cells.
-          "flex flex-wrap gap-px border bg-hairline",
-          error ? "border-red-600" : "border-hairline",
-        )}
+        className="-ml-3 flex flex-wrap gap-x-2 gap-y-1 sm:gap-x-5"
         role="group"
         aria-labelledby={labelId}
       >
-        {options.map((o) => (
-          <button
-            key={o.value}
-            type="button"
-            aria-pressed={value === o.value}
-            onClick={() => onChange(o.value)}
-            className={cn(
-              admissionSegmentBaseClass,
-              value === o.value
-                ? admissionSegmentActiveClass
-                : admissionSegmentInactiveClass,
-            )}
-          >
-            {o.label}
-          </button>
-        ))}
+        {options.map((o) => {
+          const selected = value === o.value;
+          return (
+            <button
+              key={o.value}
+              type="button"
+              aria-pressed={selected}
+              onClick={() => onChange(o.value)}
+              className={cn(
+                "relative px-3 py-1.5 font-display text-[1.75rem] leading-tight outline-none transition-colors duration-300 focus-visible:ring-2 focus-visible:ring-clay sm:text-4xl",
+                selected
+                  ? "text-ink italic"
+                  : error
+                    ? "text-red-700 hover:text-ink"
+                    : "text-ink-muted hover:text-ink",
+              )}
+            >
+              {o.label}
+              <PenCircle drawn={selected} className="inset-0 size-full" />
+            </button>
+          );
+        })}
       </div>
       {error ? (
         <p role="alert" className={admissionErrorClass}>

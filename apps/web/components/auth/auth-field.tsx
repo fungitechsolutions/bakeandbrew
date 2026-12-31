@@ -1,7 +1,12 @@
 import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
+import {
+  fieldBorder,
+  fieldClass,
+  fieldLabelClass,
+} from "@/components/site/field-styles";
 
-/** A mono-caps label over an underline input, with an optional hint. */
+/** A label over a large underline input, with an optional hint. */
 export function AuthField({
   id,
   label,
@@ -18,10 +23,10 @@ export function AuthField({
   const describedBy = error ? `${id}-error` : hint ? `${id}-hint` : undefined;
 
   return (
-    <div className={cn("space-y-2", className)}>
+    <div className={cn("space-y-1", className)}>
       <label
         htmlFor={id}
-        className="block font-label text-[0.6875rem] tracking-[0.16em] text-ink uppercase"
+        className={fieldLabelClass}
       >
         {label}
       </label>
@@ -30,10 +35,9 @@ export function AuthField({
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy}
         className={cn(
-          "w-full rounded-none border-0 border-b bg-transparent px-0 py-2.5 text-[0.9375rem] text-ink transition-[border-color] duration-300 outline-none placeholder:text-ink-muted/60",
-          error
-            ? "border-red-600 focus:border-red-700"
-            : "border-ink/20 hover:border-ink/40 focus:border-ink",
+          fieldClass,
+          "py-2",
+          fieldBorder(!!error),
         )}
         {...props}
       />

@@ -1,5 +1,4 @@
 import { notFound } from "next/navigation";
-import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
 import {
@@ -16,7 +15,6 @@ import { CurriculumAccordion } from "@/components/courses/CurriculumAccordion";
 import { VideoPlayer } from "@/components/courses/VideoPlayer";
 import { FaqList } from "@/components/courses/FAQ";
 import { InstructorSection } from "@/components/courses/InstructorSection";
-import { ReadMoreText } from "@/components/courses/ReadMoreText";
 import { MobileEnrolBar } from "@/components/courses/MobileEnrolBar";
 import {
   COURSE_PRICE_VAT_NOTE,
@@ -24,15 +22,12 @@ import {
 } from "@/components/courses/course-styles";
 import ClosingCta from "@/components/landing/ClosingCta";
 import { JsonLd } from "@/components/seo/json-ld";
-import { Breadcrumbs } from "@/components/site/breadcrumbs";
 import { ButtonArrow, siteButton } from "@/components/site/button";
+import { RisingWords } from "@/components/site/rising-words";
 import { SectionHeading } from "@/components/site/section-heading";
-import {
-  createCourseJsonLd,
-  createCourseMetadata,
-  splitTitle,
-} from "@/lib/seo";
-import { CourseCard } from "@/modules/courses/CourseCard";
+import { createCourseJsonLd, createCourseMetadata } from "@/lib/seo";
+import { CourseCard, CourseFee } from "@/modules/courses/CourseCard";
+import { CourseObject } from "@/modules/courses/CourseObject";
 import {
   formatFee,
   getCourseFee,
@@ -85,7 +80,6 @@ export default async function CoursePage({
   const feeLabel = fee != null ? formatFee(fee) : "Fee on request";
 
   const tone = courseTones[course.icon];
-  const { lead, last } = splitTitle(course.course);
   const otherCourses = listedCourses
     .filter((c) => c.slug !== course.slug)
     .slice(0, 3);
@@ -110,97 +104,83 @@ export default async function CoursePage({
   ];
 
   return (
-    <main id="main-content" className="font-site text-ink">
+    <main id="main-content" className="bg-paper font-site text-ink">
       <JsonLd data={createCourseJsonLd(course, fee)} />
 
       {/* ── Hero ── */}
       <section
         aria-labelledby="course-hero-heading"
-        className="container-page grid gap-10 pt-10 pb-14 sm:pt-14 lg:grid-cols-12 lg:items-center lg:gap-12 lg:pb-16"
+        className="relative isolate overflow-hidden"
       >
-        <div className="space-y-7 lg:col-span-6">
-          <Breadcrumbs
-            className="animate-rise"
-            items={[
-              { label: "Home", href: "/" },
-              { label: "Courses", href: "/courses" },
-              { label: course.name },
-            ]}
-          />
-          <p
-            className="eyebrow animate-rise"
-            style={{ "--i": 1 } as React.CSSProperties}
-          >
-            <span
-              aria-hidden
-              className="mr-2 inline-block size-1.5 translate-y-[-1px] rounded-full"
-              style={{ backgroundColor: tone.accent }}
-            />
-            {course.tagline}
-          </p>
+        <div className="container-page grid gap-x-8 pt-6 pb-14 lg:min-h-[calc(100svh-var(--header-h)-6rem)] lg:grid-cols-[1fr_auto_1fr] lg:grid-rows-[auto_1fr] lg:pt-8 lg:pb-12">
+          {/* As wide as the page or as tall as the screen allows; a letter is
+              at most 0.4em wide in this face. */}
           <h1
             id="course-hero-heading"
-            className="display animate-rise text-[clamp(3.25rem,7vw,6.5rem)] text-ink"
-            style={{ "--i": 2 } as React.CSSProperties}
+            className="display justify-self-center text-[min(calc((100vw-2rem)/(var(--letters)*0.4)),15rem)] text-ink lg:col-span-3 lg:text-[min(calc((100vw-5rem)/(var(--letters)*0.4)),40svh,24rem)] lg:leading-[0.8]"
+            style={{ "--letters": course.name.length } as React.CSSProperties}
           >
-            {lead ? `${lead} ` : null}
-            <em>{last}.</em>
+            <RisingWords>{course.name}</RisingWords>
           </h1>
+
+          {/* Laps over the foot of the letters. */}
+          <CourseObject
+            course={course}
+            idle="drift"
+            rings
+            still="split"
+            preload
+            sizes="(min-width: 1024px) 40vw, 100vw"
+            className="-mt-[12%] w-[min(100%,26rem)] justify-self-center lg:col-start-2 lg:row-start-2 lg:-mt-[9svh] lg:w-[min(42vw,54svh,44rem)]"
+          />
+
           <div
-            className="animate-rise"
-            style={{ "--i": 3 } as React.CSSProperties}
-          >
-            <ReadMoreText text={course.longDescription} />
-          </div>
-          <div
-            className="animate-rise flex flex-wrap items-center gap-x-7 gap-y-4"
+            className="animate-rise relative z-[1] mt-2 space-y-6 lg:col-start-1 lg:row-start-2 lg:mt-0 lg:max-w-xs lg:self-end"
             style={{ "--i": 4 } as React.CSSProperties}
           >
-            <Link
-              id={HERO_CTA_ID}
-              href="/admission"
-              className={siteButton({ variant: "pine", size: "lg" })}
-            >
-              Apply now
-              <ButtonArrow />
-            </Link>
-            <Link
-              href="/#inquiry"
-              className="link-underline text-[0.8125rem] text-ink outline-none"
-            >
-              Talk to an advisor
-            </Link>
+            <div className="space-y-3">
+              <p className="font-display text-3xl leading-tight italic lg:text-4xl">
+                {course.tagline}
+              </p>
+              <p className="max-w-md text-base leading-relaxed text-ink-muted">
+                {course.shortDescription}
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-x-7 gap-y-4">
+              <Link
+                id={HERO_CTA_ID}
+                href="/admission"
+                className={siteButton({ variant: "pine", size: "lg" })}
+              >
+                Apply now
+                <ButtonArrow />
+              </Link>
+              <Link
+                href="/#inquiry"
+                className="link-underline text-[0.8125rem] text-ink outline-none"
+              >
+                Talk to an advisor
+              </Link>
+            </div>
           </div>
+
           <dl
             aria-label="Program details"
-            className="animate-rise grid grid-cols-2 border-t border-hairline sm:grid-cols-4"
+            className="animate-rise relative z-[1] mt-10 lg:col-start-3 lg:row-start-2 lg:mt-0 lg:mb-14 lg:w-full lg:max-w-xs lg:self-end lg:justify-self-end"
             style={{ "--i": 5 } as React.CSSProperties}
           >
             {metaItems.map(({ label, value }) => (
               <div
                 key={label}
-                className="flex flex-col gap-1.5 border-hairline py-4 pr-3 not-first:sm:border-l not-first:sm:pl-4 even:border-l even:pl-4 nth-[n+3]:border-t sm:nth-[n+3]:border-t-0"
+                className="flex items-baseline justify-between gap-6 border-t border-ink/20 py-3"
               >
-                <dt className="font-label text-[0.625rem] tracking-[0.14em] text-ink-muted uppercase">
-                  {label}
-                </dt>
-                <dd className="text-[0.875rem] leading-snug text-ink">
+                <dt className="text-[0.8125rem] text-ink-muted">{label}</dt>
+                <dd className="text-right font-display text-xl leading-snug">
                   {value}
                 </dd>
               </div>
             ))}
           </dl>
-        </div>
-
-        <div className="relative aspect-[4/5] overflow-hidden bg-surface sm:aspect-[16/11] lg:col-span-6 lg:aspect-[5/6] lg:max-h-[calc(100svh-var(--header-h)-4rem)] lg:w-full">
-          <Image
-            src={course.videoPlaceholder}
-            alt={`${course.name} training at ${siteInfo.company.shortName}`}
-            fill
-            preload
-            sizes="(min-width: 1024px) 46vw, 100vw"
-            className="animate-hero-settle object-cover"
-          />
         </div>
       </section>
 
@@ -219,7 +199,6 @@ export default async function CoursePage({
           >
             <CourseSectionHeading
               id="course-video-heading"
-              eyebrow="Program preview"
               title={
                 <>
                   Inside the <em>training lab.</em>
@@ -240,7 +219,6 @@ export default async function CoursePage({
           >
             <CourseSectionHeading
               id="course-overview-heading"
-              eyebrow="About this program"
               title={
                 <>
                   Learn and <em>become.</em>
@@ -250,19 +228,16 @@ export default async function CoursePage({
             <p className="max-w-prose text-[0.9375rem] leading-relaxed text-ink-muted">
               {course.longDescription}
             </p>
-            <h3 className="eyebrow mt-12 mb-2">What you&apos;ll be able to do</h3>
-            <ol className="border-t border-hairline">
-              {course.outcomes.map((outcome, i) => (
+            <h3 className="eyebrow mt-12 mb-2">
+              What you&apos;ll be able to do
+            </h3>
+            <ol className="border-t border-ink">
+              {course.outcomes.map((outcome) => (
                 <li
                   key={outcome}
-                  className="grid grid-cols-[2.5rem_1fr] items-baseline border-b border-hairline py-4"
+                  className="border-b border-hairline py-5 font-display text-2xl leading-snug text-ink sm:text-[1.75rem]"
                 >
-                  <span className="font-label text-[0.6875rem] tracking-[0.12em] text-ink-muted">
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
-                  <span className="text-[0.9375rem] leading-relaxed text-ink">
-                    {outcome}
-                  </span>
+                  {outcome}
                 </li>
               ))}
             </ol>
@@ -275,7 +250,6 @@ export default async function CoursePage({
           >
             <CourseSectionHeading
               id="course-curriculum-heading"
-              eyebrow="Week by week"
               title={
                 <>
                   The full <em>curriculum.</em>
@@ -305,7 +279,6 @@ export default async function CoursePage({
           >
             <CourseSectionHeading
               id="course-faq-heading"
-              eyebrow="Common questions"
               title={
                 <>
                   Good to <em>know.</em>
@@ -408,12 +381,11 @@ export default async function CoursePage({
       {otherCourses.length > 0 ? (
         <section
           aria-labelledby="other-courses-heading"
-          className="border-t border-hairline bg-paper"
+          className="overflow-x-clip border-t border-hairline"
         >
           <div className="container-page py-20 sm:py-28">
             <SectionHeading
               id="other-courses-heading"
-              eyebrow="Keep exploring"
               title={
                 <>
                   Other <em>courses.</em>
@@ -422,14 +394,14 @@ export default async function CoursePage({
               href="/courses"
               linkLabel="View all courses"
             />
-            <div className="grid gap-x-5 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
-              {otherCourses.map((other, i) => (
+            <div className="grid gap-x-8 gap-y-16 md:grid-cols-2">
+              {otherCourses.map((other) => (
                 <CourseCard
                   key={other.slug}
                   course={other}
-                  fee={allFees?.get(other.name.toLowerCase())}
-                  index={i}
-                  headingLevel="h3"
+                  fee={
+                    <CourseFee fee={allFees?.get(other.name.toLowerCase())} />
+                  }
                 />
               ))}
             </div>

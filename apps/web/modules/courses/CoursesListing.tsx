@@ -3,10 +3,10 @@ import {
   listedCourses,
   type CourseCategory,
 } from "@/utils/mock";
-import { Breadcrumbs } from "@/components/site/breadcrumbs";
-import { ChipLink } from "@/components/site/chip";
+import { FilterWords } from "@/components/site/filter-words";
 import ClosingCta from "@/components/landing/ClosingCta";
-import { CourseCard } from "./CourseCard";
+import { RisingWords } from "@/components/site/rising-words";
+import { CourseRow } from "./CourseRow";
 
 /** Categories that have at least one listed course, in course order. */
 export const listedCategories = [
@@ -17,9 +17,7 @@ export function isListedCategory(value: unknown): value is CourseCategory {
   return listedCategories.includes(value as CourseCategory);
 }
 
-const pad = (n: number) => String(n).padStart(2, "0");
-
-/** The /courses page: an editorial header with filter chips, then the grid. */
+/** The /courses page: a one-line question, the filters as its answers, then a row per course. */
 export function CoursesListing({
   category,
   fees,
@@ -34,83 +32,59 @@ export function CoursesListing({
     : listedCourses;
 
   return (
-    <main id="main-content" className="font-site">
-      <header className="container-page space-y-8 pt-10 pb-10 sm:pt-14 sm:pb-12">
-        <Breadcrumbs
-          className="animate-rise"
-          items={[{ label: "Home", href: "/" }, { label: "Courses" }]}
-        />
+    <main id="main-content" className="bg-paper font-site">
+      <header className="container-page pt-10 pb-12 sm:pt-14 sm:pb-16">
+        <h1 className="display text-[23vw] text-ink sm:text-[min(13vw,11.7rem)] sm:whitespace-nowrap">
+          <RisingWords>What will you</RisingWords>{" "}
+          <em>
+            <RisingWords from={3}>make?</RisingWords>
+          </em>
+        </h1>
 
-        <div className="grid items-end gap-6 lg:grid-cols-[1fr_minmax(0,26rem)]">
-          <div className="space-y-4">
-            <p
-              className="eyebrow animate-rise"
-              style={{ "--i": 1 } as React.CSSProperties}
-            >
-              Programs
-            </p>
-            <h1
-              className="display animate-rise text-[clamp(3.5rem,9vw,8.5rem)] text-ink"
-              style={{ "--i": 2 } as React.CSSProperties}
-            >
-              Learn a <em>craft.</em>
-            </h1>
-          </div>
+        <div className="mt-10 flex flex-col gap-10 lg:mt-14 lg:flex-row-reverse lg:items-end lg:justify-between">
           <p
-            className="animate-rise text-[0.9375rem] leading-relaxed text-ink-muted lg:pb-4"
-            style={{ "--i": 3 } as React.CSSProperties}
+            className="animate-rise max-w-sm text-base leading-relaxed text-ink-muted"
+            style={{ "--i": 6 } as React.CSSProperties}
           >
             Four-week, hands-on programs in coffee, baking and the bar, taught
             on commercial equipment by people who work in the trade.
           </p>
-        </div>
-
-        <div
-          className="animate-rise flex flex-col gap-4 border-y border-hairline py-4 sm:flex-row sm:items-center sm:justify-between"
-          style={{ "--i": 4 } as React.CSSProperties}
-        >
-          <nav
-            aria-label="Filter courses"
-            className="scrollbar-hidden -mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0"
+          <div
+            className="animate-rise"
+            style={{ "--i": 7 } as React.CSSProperties}
           >
-            <ul className="flex w-max gap-2">
-              <li>
-                <ChipLink href="/courses" active={category === null}>
-                  All
-                </ChipLink>
-              </li>
-              {listedCategories.map((key) => (
-                <li key={key}>
-                  <ChipLink
-                    href={`/courses?type=${key}`}
-                    active={category === key}
-                  >
-                    {courseCategories[key]}
-                  </ChipLink>
-                </li>
-              ))}
-            </ul>
-          </nav>
-          <p
-            className="font-label text-[0.6875rem] tracking-[0.16em] text-ink-muted uppercase"
-            aria-live="polite"
-          >
-            {pad(shown.length)} {shown.length === 1 ? "course" : "courses"}
-          </p>
+            <FilterWords
+              label="Filter courses"
+              options={[
+                {
+                  href: "/courses",
+                  label: "Everything",
+                  count: listedCourses.length,
+                  active: category === null,
+                },
+                ...listedCategories.map((key) => ({
+                  href: `/courses?type=${key}`,
+                  label: courseCategories[key],
+                  count: listedCourses.filter((c) => c.category === key).length,
+                  active: category === key,
+                })),
+              ]}
+            />
+            <p className="sr-only" aria-live="polite">
+              {shown.length} {shown.length === 1 ? "course" : "courses"} shown
+            </p>
+          </div>
         </div>
       </header>
 
       <section
         aria-label="Courses"
-        className="container-page pb-20 sm:pb-28"
+        className="container-page overflow-x-clip pb-20 sm:pb-28"
       >
-        {/* Re-keyed per filter so the cards rise in again. */}
-        <div
-          key={category ?? "all"}
-          className="grid gap-x-5 gap-y-14 sm:grid-cols-2 lg:grid-cols-3"
-        >
+        {/* Re-keyed per filter so the rows rise in again. */}
+        <div key={category ?? "all"} className="animate-rise">
           {shown.map((course, i) => (
-            <CourseCard
+            <CourseRow
               key={course.slug}
               course={course}
               fee={fees?.get(course.name.toLowerCase())}

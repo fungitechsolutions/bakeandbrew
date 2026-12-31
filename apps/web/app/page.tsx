@@ -1,15 +1,13 @@
-import ImageGallery from "@/components/image-gallery";
 import ClosingCta from "@/components/landing/ClosingCta";
+import Gallery from "@/components/landing/Gallery";
 import Hero from "@/components/landing/Hero";
-import HowItWorks from "@/components/landing/HowItWorks";
 import InquiryForm from "@/components/landing/InquiryForm";
 import Mentors from "@/components/landing/Mentors";
 // Industry Network section hidden for now — restore with the <OurPartners /> line below.
 // import OurPartners from "@/components/landing/OurPartners";
 import Programs from "@/components/landing/Programs";
-import StoryBand from "@/components/landing/StoryBand";
 import { TestimonialsSection } from "@/components/landing/Testimonials";
-import WhyUs from "@/components/landing/Whyus";
+import Training from "@/components/landing/Training";
 import { JsonLd } from "@/components/seo/json-ld";
 import {
   createOrganizationJsonLd,
@@ -22,15 +20,17 @@ export const metadata: Metadata = homeMetadata;
 
 export default function Home() {
   return (
-    <main id="main-content">
+    <main id="main-content" className="bg-paper">
       <JsonLd data={[createOrganizationJsonLd(), createWebsiteJsonLd()]} />
-      <Hero />
-      <Programs />
-      <WhyUs />
+      {/* The hero's fixed canvas carries the cup from one section to the
+          next; the clip keeps it from showing past them. */}
+      <div className="[clip-path:inset(0)]">
+        <Hero />
+        <Programs />
+      </div>
+      <Training />
       <Mentors />
-      <HowItWorks />
-      <StoryBand />
-      <ImageGallery />
+      <Gallery />
       <TestimonialsSection />
       {/* <OurPartners /> */}
       <InquiryForm />

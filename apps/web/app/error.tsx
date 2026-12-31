@@ -12,7 +12,6 @@ export default function GlobalError({
 }) {
   return (
     <ErrorPageShell
-      eyebrow="Something went wrong"
       title={
         <>
           Let&apos;s try <em>that again.</em>
@@ -24,7 +23,7 @@ export default function GlobalError({
           <button
             type="button"
             onClick={reset}
-            className={siteButton({ variant: "pine", size: "lg" })}
+            className={siteButton({ variant: "ticket", size: "lg" })}
           >
             Try again
           </button>
