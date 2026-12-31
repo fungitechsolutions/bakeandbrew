@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { X } from "lucide-react";
 import { siteInfo } from "@/utils/site-info";
 import { cn } from "@/lib/utils";
+import { siteButton } from "@/components/site/button";
 import { usePrefersReducedMotion } from "@/components/motion/use-prefers-reduced-motion";
 
 function toWhatsAppDigits(phone: string) {
@@ -162,8 +163,7 @@ export default function WhatsAppFloat() {
               </p>
 
               <div className="border-y border-hairline py-3">
-                <p className="eyebrow">WhatsApp</p>
-                <p className="mt-1 font-label text-sm tracking-[0.04em] text-ink tabular-nums">
+                <p className="font-display text-2xl text-ink tabular-nums">
                   {phone}
                 </p>
               </div>
@@ -174,11 +174,8 @@ export default function WhatsAppFloat() {
                 rel="noopener noreferrer"
                 onClick={closePanel}
                 className={cn(
-                  "inline-flex h-12 w-full items-center justify-center gap-2",
-                  "bg-[#25D366] px-4",
-                  "text-xs font-medium tracking-[0.14em] text-white uppercase",
-                  "transition-[filter,transform] duration-200 hover:brightness-105",
-                  !reduceMotion && "hover:-translate-y-0.5",
+                  siteButton({ variant: "ticket", size: "lg" }),
+                  "w-full [--tilt:-0.5deg]",
                 )}
               >
                 <WhatsAppIcon className="size-4.5" />
@@ -204,23 +201,28 @@ export default function WhatsAppFloat() {
           ease: [0.22, 1, 0.36, 1],
           delay: reduceMotion ? 0 : 0.4,
         }}
-        whileHover={reduceMotion ? undefined : { scale: 1.06 }}
-        whileTap={reduceMotion ? undefined : { scale: 0.96 }}
-        className={cn(
-          "pointer-events-auto relative flex size-14 items-center justify-center",
-          "bg-[#25D366] text-white",
-          "shadow-[0_10px_28px_rgba(37,211,102,0.35)]",
-          "transition-shadow duration-200 hover:shadow-[0_14px_34px_rgba(37,211,102,0.45)]",
-          "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pine",
-        )}
+        whileTap={reduceMotion ? undefined : { scale: 0.94 }}
+        className="group/wa pointer-events-auto relative grid size-15 place-items-center rounded-full text-white outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-pine"
       >
-        {!reduceMotion && (
-          <span className="pointer-events-none absolute inset-0 animate-ping bg-[#25D366]/30 animation-duration-[2.4s]" />
-        )}
+        {/* A cup from above, with the logo as its latte art. The cup turns on
+            hover; the logo stays upright. */}
+        <span
+          aria-hidden
+          className="absolute inset-0 rotate-[135deg] rounded-full bg-white shadow-[0_10px_26px_-6px_rgb(26_26_26/0.4)] transition-transform duration-700 ease-out-expo group-hover/wa:rotate-[225deg] motion-reduce:transition-none"
+        >
+          <span className="absolute top-1/2 -right-3 h-4 w-5 -translate-y-1/2 rounded-r-full border-[4.5px] border-l-0 border-white" />
+        </span>
+        <span
+          aria-hidden
+          className="absolute inset-[5px] overflow-hidden rounded-full bg-[#25D366] shadow-[inset_0_2px_5px_rgb(0_0_0/0.25)]"
+        >
+          <span className="absolute inset-0 scale-0 rounded-full border-2 border-white/60 opacity-0 group-hover/wa:animate-[cup-ripple_1s_ease-out] motion-reduce:animate-none" />
+        </span>
         <AnimatePresence mode="wait" initial={false}>
           {open ? (
             <motion.span
               key="close"
+              className="relative"
               initial={
                 reduceMotion ? { opacity: 0 } : { opacity: 0, rotate: -40 }
               }
@@ -237,6 +239,7 @@ export default function WhatsAppFloat() {
           ) : (
             <motion.span
               key="wa"
+              className="relative"
               initial={
                 reduceMotion ? { opacity: 0 } : { opacity: 0, rotate: 40 }
               }

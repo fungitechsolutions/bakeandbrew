@@ -70,7 +70,6 @@ export default function OurPartners() {
       <Reveal>
         <SectionHeading
           id="partners-heading"
-          eyebrow="Industry network"
           title={
             <>
               Trusted by the <em>industry&apos;s best.</em>

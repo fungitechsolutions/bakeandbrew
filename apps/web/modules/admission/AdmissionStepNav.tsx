@@ -1,48 +1,55 @@
+import { Check } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { ADMISSION_STEP_META, ADMISSION_STEPS } from "./admission-constants";
+import { ADMISSION_STEPS } from "./admission-constants";
 
-/** Below lg: numbered steps over a hairline progress line. */
-export function AdmissionStepNav({ currentStep }: { currentStep: number }) {
+/** The steps as words. Finished ones lead back to their fields. */
+export function AdmissionStepNav({
+  currentStep,
+  onStep,
+}: {
+  currentStep: number;
+  onStep: (step: number) => void;
+}) {
   return (
-    <div className="px-6 pt-6 sm:px-8 lg:hidden">
-      <ol className="grid grid-cols-4 gap-2">
-        {ADMISSION_STEPS.map((label, idx) => {
-          const done = idx < currentStep;
-          const active = idx === currentStep;
+    <ol
+      aria-label="Steps"
+      className="flex flex-wrap items-baseline gap-x-4 gap-y-1 font-display text-xl leading-tight sm:gap-x-8 sm:text-3xl"
+    >
+      {ADMISSION_STEPS.map((label, idx) => {
+        if (idx < currentStep) {
           return (
-            <li
-              key={label}
-              aria-current={active ? "step" : undefined}
-              className="min-w-0"
-            >
-              <span
-                aria-hidden
-                className={cn(
-                  "block h-px transition-colors duration-500",
-                  active ? "bg-clay" : done ? "bg-pine" : "bg-hairline",
-                )}
-              />
-              <span
-                className={cn(
-                  "mt-2 block truncate font-label text-[0.625rem] tracking-[0.12em] uppercase",
-                  active ? "text-ink" : done ? "text-pine" : "text-ink-muted/70",
-                )}
+            <li key={label}>
+              <button
+                type="button"
+                onClick={() => onStep(idx)}
+                aria-label={`${label}, done. Go back to it`}
+                className="link-underline inline-flex items-baseline gap-1.5 text-pine outline-none focus-visible:ring-2 focus-visible:ring-clay"
               >
-                <span className="block tabular-nums">
-                  {String(idx + 1).padStart(2, "0")}
-                </span>
                 {label}
-                <span className="sr-only">
-                  {active ? " (current)" : done ? " (done)" : ""}
-                </span>
-              </span>
+                <Check
+                  aria-hidden
+                  className="size-3.5 text-clay-deep sm:size-4"
+                  strokeWidth={2.5}
+                />
+              </button>
             </li>
           );
-        })}
-      </ol>
-      <span className="sr-only">
-        Step {currentStep + 1}: {ADMISSION_STEP_META[currentStep].title}
-      </span>
-    </div>
+        }
+        const active = idx === currentStep;
+        return (
+          <li
+            key={label}
+            aria-current={active ? "step" : undefined}
+            className={cn(
+              active
+                ? "border-b-2 border-clay text-ink italic"
+                : "text-ink-muted/70",
+            )}
+          >
+            {label}
+          </li>
+        );
+      })}
+    </ol>
   );
 }

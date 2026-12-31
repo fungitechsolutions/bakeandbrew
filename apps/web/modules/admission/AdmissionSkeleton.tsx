@@ -12,51 +12,48 @@ export function AdmissionSkeleton() {
     >
       <div className="container-page">
         <div className="mx-auto w-full max-w-6xl">
-          <header className="mb-12 lg:mb-16">
-            <div className={cn(bone, "h-3 w-32")} />
-            <div className={cn(bone, "mt-10 h-3 w-36")} />
-            <div className={cn(bone, "mt-5 h-14 w-full max-w-xl sm:h-20")} />
-            <div className={cn(bone, "mt-6 h-4 w-full max-w-lg")} />
-            <div className="mt-12 grid grid-cols-1 border-t border-hairline sm:grid-cols-3">
-              {[0, 1, 2].map((i) => (
+          <header className="mb-14 lg:mb-20">
+            <div className="grid gap-x-10 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-center">
+              <div>
                 <div
-                  key={i}
-                  className="space-y-3 border-b border-hairline py-5 sm:border-b-0 sm:py-6 sm:pr-6 sm:not-first:border-l sm:not-first:pl-6"
-                >
-                  <div className={cn(bone, "h-3 w-6")} />
-                  <div className={cn(bone, "h-6 w-40")} />
-                  <div className={cn(bone, "h-3 w-full max-w-56")} />
+                  className={cn(bone, "h-[clamp(8rem,25vw,22rem)] w-full")}
+                />
+                <div className={cn(bone, "mt-7 h-4 w-full max-w-lg")} />
+                <div className={cn(bone, "mt-3 h-4 w-4/5 max-w-md")} />
+              </div>
+              <div className="row-start-1 aspect-square w-44 justify-self-end p-[8.33%] max-lg:-mb-6 lg:col-start-2 lg:w-full lg:p-7">
+                <div className={cn(bone, "size-full rounded-full")} />
+              </div>
+            </div>
+            <div className="mt-12 grid gap-x-10 gap-y-7 sm:grid-cols-3">
+              {[0, 1, 2].map((i) => (
+                <div key={i} className="space-y-3">
+                  <div className={cn(bone, "h-8 w-40")} />
+                  <div className={cn(bone, "h-3.5 w-full max-w-56")} />
                 </div>
               ))}
             </div>
           </header>
 
-          <div className={cn(bone, "mb-5 h-3 w-32")} />
-
-          <div className={cn(admissionWizardShellClass, "lg:min-h-[720px]")}>
-            <div className="shrink-0 bg-pine p-6 sm:p-8 lg:w-[320px] xl:w-[360px] xl:p-10">
-              <div className="h-3 w-28 bg-paper/10" />
-              <div className="mt-6 h-3 w-20 bg-paper/10 lg:mt-10" />
-              <div className="mt-3 h-9 w-48 bg-paper/15" />
-              <div className="mt-8 hidden h-px w-full bg-paper/15 lg:block" />
+          <div className={admissionWizardShellClass}>
+            <div className="lg:order-1 lg:pt-36">
+              <div className="ticket-strip h-28 bg-pine lg:hidden" />
+              <div className="ticket-paper h-[34rem] bg-pine max-lg:hidden" />
             </div>
 
-            <div className="flex min-w-0 flex-1 flex-col">
-              <div className="flex-1 p-6 sm:p-8 lg:p-10">
-                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                  {[0, 1, 2, 3, 4, 5].map((i) => (
-                    <div
-                      key={i}
-                      className={cn("space-y-2", i === 0 && "sm:col-span-2")}
-                    >
-                      <div className={cn(bone, "h-3 w-20")} />
-                      <div className={cn(bone, "h-12 w-full")} />
-                    </div>
-                  ))}
-                </div>
-              </div>
-              <div className="flex justify-end border-t border-hairline px-6 py-5 sm:px-8 lg:px-10">
-                <div className={cn(bone, "h-11 w-32")} />
+            <div>
+              <div className={cn(bone, "h-8 w-full max-w-md")} />
+              <div className={cn(bone, "mt-10 h-20 w-full max-w-lg")} />
+              <div className="mt-14 grid grid-cols-1 gap-x-10 gap-y-9 sm:grid-cols-2">
+                {[0, 1, 2, 3, 4, 5].map((i) => (
+                  <div
+                    key={i}
+                    className={cn("space-y-2", i === 0 && "sm:col-span-2")}
+                  >
+                    <div className={cn(bone, "h-3 w-20")} />
+                    <div className={cn(bone, "h-12 w-full")} />
+                  </div>
+                ))}
               </div>
             </div>
           </div>

@@ -3,7 +3,6 @@ import { BadgeCheck, ShieldCheck } from "lucide-react";
 import type { CertificateDetails } from "@repo/types";
 import { Certificate } from "@/components/certificate/Certificate";
 import { WorkshopCertificate } from "@/components/certificate/WorkshopCertificate";
-import { Breadcrumbs } from "@/components/site/breadcrumbs";
 import { ButtonArrow, siteButton } from "@/components/site/button";
 import { getCertificateVerifyUrl } from "@/lib/certificate-url";
 import { siteInfo } from "@/utils/site-info";
@@ -30,34 +29,22 @@ export function CertificateVerificationPage({ certificate }: Props) {
     // always has; the sections around it opt in.
     <main className="bg-paper">
       <section className="container-page pt-10 pb-12 font-site sm:pt-14 sm:pb-16">
-        <Breadcrumbs
-          className="animate-rise"
-          items={[
-            { label: "Home", href: "/" },
-            { label: "Certificate verification" },
-          ]}
-        />
-
-        <div className="mt-10 max-w-3xl">
-          <p
-            className="eyebrow animate-rise flex items-center gap-2"
-            style={{ "--i": 1 } as React.CSSProperties}
-          >
-            <ShieldCheck
-              aria-hidden
-              className="h-3.5 w-3.5 text-pine"
-              strokeWidth={1.75}
-            />
-            Verified certificate
-          </p>
+        <div className="max-w-4xl">
           <h1
-            className="display animate-rise mt-4 text-[clamp(3rem,7vw,5.5rem)] text-ink"
+            className="display animate-rise text-[clamp(3.5rem,9vw,8rem)] text-ink"
             style={{ "--i": 2 } as React.CSSProperties}
           >
             Official training <em>certificate.</em>
           </h1>
           <p
-            className="animate-rise mt-6 max-w-xl text-[0.9375rem] leading-relaxed text-ink-muted"
+            className="animate-rise mt-6 flex items-center gap-2 text-base text-pine"
+            style={{ "--i": 3 } as React.CSSProperties}
+          >
+            <ShieldCheck aria-hidden className="size-5" strokeWidth={1.5} />
+            Verified certificate
+          </p>
+          <p
+            className="animate-rise mt-3 max-w-xl text-[0.9375rem] leading-relaxed text-ink-muted"
             style={{ "--i": 3 } as React.CSSProperties}
           >
             This page confirms that the certificate below was issued by{" "}
@@ -145,8 +132,7 @@ export function CertificateVerificationPage({ certificate }: Props) {
       <section className="border-t border-hairline bg-surface py-20 font-site sm:py-28">
         <div className="container-page grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-16">
           <div className="lg:col-span-5">
-            <p className="eyebrow">About this verification</p>
-            <h2 className="display mt-4 text-5xl text-ink sm:text-6xl">
+            <h2 className="display text-5xl text-ink sm:text-6xl">
               Issued by <em>{siteInfo.company.shortName}.</em>
             </h2>
           </div>
@@ -164,7 +150,7 @@ export function CertificateVerificationPage({ certificate }: Props) {
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <Link
                 href="/courses"
-                className={siteButton({ variant: "pine", size: "lg" })}
+                className={siteButton({ variant: "ticket", size: "lg" })}
               >
                 Explore programs
                 <ButtonArrow />

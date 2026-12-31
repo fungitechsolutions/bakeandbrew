@@ -1,42 +1,42 @@
-/** Placeholder for /courses with the same header and grid geometry. */
+/** Placeholder for /courses with the same header and row geometry. */
 export function CoursesListingSkeleton() {
   return (
-    <main aria-busy="true" aria-label="Loading courses" className="font-site">
-      <div className="container-page space-y-8 pt-10 pb-10 sm:pt-14 sm:pb-12">
-        <div className="skeleton-shimmer h-3 w-32 bg-surface" />
-        <div className="grid items-end gap-6 lg:grid-cols-[1fr_minmax(0,26rem)]">
-          <div className="space-y-4">
-            <div className="skeleton-shimmer h-3 w-20 bg-surface" />
-            <div className="skeleton-shimmer h-[clamp(3.5rem,9vw,8.5rem)] w-4/5 max-w-2xl bg-surface" />
+    <main
+      aria-busy="true"
+      aria-label="Loading courses"
+      className="bg-paper font-site"
+    >
+      <div className="container-page pt-10 pb-12 sm:pt-14 sm:pb-16">
+        <div className="skeleton-shimmer h-[43.7vw] w-full bg-surface sm:h-[min(12.35vw,11.1rem)]" />
+        <div className="mt-10 flex flex-col gap-10 lg:mt-14 lg:flex-row-reverse lg:items-end lg:justify-between">
+          <div className="w-full max-w-sm space-y-3">
+            <div className="skeleton-shimmer h-4 w-full bg-surface" />
+            <div className="skeleton-shimmer h-4 w-11/12 bg-surface" />
+            <div className="skeleton-shimmer h-4 w-2/3 bg-surface" />
           </div>
-          <div className="space-y-2 lg:pb-4">
-            <div className="skeleton-shimmer h-3.5 w-full bg-surface" />
-            <div className="skeleton-shimmer h-3.5 w-11/12 bg-surface" />
-            <div className="skeleton-shimmer h-3.5 w-2/3 bg-surface" />
-          </div>
-        </div>
-        <div className="flex gap-2 border-y border-hairline py-4">
-          {[14, 20, 18, 14].map((w, i) => (
-            <div
-              key={i}
-              className="skeleton-shimmer h-9 rounded-full bg-surface"
-              style={{ width: `${w * 0.25}rem` }}
-            />
-          ))}
+          <div className="skeleton-shimmer h-12 w-full max-w-xl bg-surface" />
         </div>
       </div>
 
-      <div className="container-page grid gap-x-5 gap-y-14 pb-20 sm:grid-cols-2 sm:pb-28 lg:grid-cols-3">
-        {[0, 1, 2].map((i) => (
-          <div key={i}>
-            <div className="skeleton-shimmer aspect-[4/5] bg-surface" />
-            <div className="skeleton-shimmer mt-5 h-3 w-40 bg-surface" />
-            <div className="skeleton-shimmer mt-4 h-10 w-48 bg-surface" />
-            <div className="skeleton-shimmer mt-4 h-3.5 w-full bg-surface" />
-            <div className="skeleton-shimmer mt-2 h-3.5 w-4/5 bg-surface" />
-            <div className="mt-6 flex justify-between border-t border-hairline pt-4">
-              <div className="skeleton-shimmer h-4 w-28 bg-surface" />
-              <div className="skeleton-shimmer h-4 w-24 bg-surface" />
+      <div className="container-page pb-20 sm:pb-28">
+        {[0, 1].map((i) => (
+          <div
+            key={i}
+            className="grid items-center gap-x-16 gap-y-4 border-t border-hairline py-10 sm:py-14 lg:grid-cols-2"
+          >
+            <div
+              className={`mx-auto aspect-square w-full max-w-[26rem] p-[8.33%] lg:max-w-[36rem] ${i === 1 ? "lg:order-2" : ""}`}
+            >
+              <div className="skeleton-shimmer size-full rounded-full bg-surface" />
+            </div>
+            <div>
+              <div className="skeleton-shimmer h-[clamp(4rem,9.5vw,9rem)] w-4/5 bg-surface" />
+              <div className="skeleton-shimmer mt-5 h-3.5 w-full max-w-md bg-surface" />
+              <div className="skeleton-shimmer mt-2 h-3.5 w-4/5 max-w-sm bg-surface" />
+              <div className="mt-12 flex max-w-md justify-between border-t border-hairline pt-4">
+                <div className="skeleton-shimmer h-4 w-28 bg-surface" />
+                <div className="skeleton-shimmer h-4 w-24 bg-surface" />
+              </div>
             </div>
           </div>
         ))}

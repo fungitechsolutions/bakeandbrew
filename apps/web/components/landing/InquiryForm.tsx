@@ -8,7 +8,6 @@ import { useMutation } from "@tanstack/react-query";
 import axios from "axios";
 import {
   CaretDownIcon,
-  CheckCircleIcon,
   CheckIcon,
   PaperPlaneTiltIcon,
 } from "@phosphor-icons/react/ssr";
@@ -16,9 +15,10 @@ import { useEffect, useRef, useState, type ComponentProps } from "react";
 import { toast } from "sonner";
 import { siteInfo } from "@/utils/site-info";
 import { cn } from "@/lib/utils";
-import { Spinner } from "@/components/ui/spinner";
 import { Reveal } from "@/components/motion/reveal";
 import { siteButton } from "@/components/site/button";
+import { fieldBorder, fieldClass } from "@/components/site/field-styles";
+import { FLIGHT_MS, SendButton } from "./SendButton";
 
 const sourceOptions = [
   { value: "", label: "How did you hear about us?" },
@@ -30,16 +30,9 @@ const sourceOptions = [
 ];
 
 const floatingLabelClass =
-  "pointer-events-none absolute left-0 top-6 font-site text-[0.9375rem] text-ink-muted transition-all duration-300 ease-out-expo peer-focus:top-0 peer-focus:font-label peer-focus:text-[0.625rem] peer-focus:tracking-[0.16em] peer-focus:uppercase peer-focus:text-ink peer-[:not(:placeholder-shown)]:top-0 peer-[:not(:placeholder-shown)]:font-label peer-[:not(:placeholder-shown)]:text-[0.625rem] peer-[:not(:placeholder-shown)]:tracking-[0.16em] peer-[:not(:placeholder-shown)]:uppercase";
+  "pointer-events-none absolute top-5 left-0 origin-top-left font-display text-[1.625rem] leading-snug text-ink-muted transition-all duration-300 ease-out-expo peer-focus:top-0 peer-focus:font-site peer-focus:text-[0.8125rem] peer-[:not(:placeholder-shown)]:top-0 peer-[:not(:placeholder-shown)]:font-site peer-[:not(:placeholder-shown)]:text-[0.8125rem] sm:text-[1.875rem]";
 
-const underlineFieldClass =
-  "peer w-full rounded-none border-0 border-b bg-transparent px-0 pt-7 pb-3 font-site text-[0.9375rem] text-ink outline-none transition-[border-color] duration-300";
-
-function fieldBorder(hasError: boolean) {
-  return hasError
-    ? "border-red-600 focus:border-red-700"
-    : "border-ink/20 hover:border-ink/40 focus:border-ink";
-}
+const underlineFieldClass = cn("peer pt-5 pb-3", fieldClass);
 
 function FieldError({ message }: { message?: string }) {
   if (!message) return null;
@@ -169,10 +162,10 @@ function FloatingSelect({
 
   return (
     <div ref={containerRef}>
-      <div className="relative pt-1">
+      <div className="relative">
         <label
           htmlFor={id}
-          className="pointer-events-none absolute top-0 left-0 z-10 font-label text-[0.625rem] tracking-[0.16em] text-ink uppercase"
+          className="pointer-events-none absolute top-0 left-0 z-10 font-site text-[0.8125rem] text-ink-muted"
         >
           {label}
           {required ? <span className="text-clay-deep"> *</span> : null}
@@ -187,14 +180,14 @@ function FloatingSelect({
           aria-controls={listboxId}
           onClick={() => setOpen((current) => !current)}
           className={cn(
-            "flex w-full items-center justify-between gap-3 border-0 border-b bg-transparent pt-6 pb-3 text-left",
-            "font-site text-[0.9375rem] outline-none transition-[border-color] duration-300",
+            fieldClass,
+            "flex items-center justify-between gap-3 pt-5 pb-3 text-left",
             fieldBorder(!!error),
             open ? "border-ink" : "focus-visible:border-ink",
             value ? "text-ink" : "text-ink-muted",
           )}
         >
-          <span className="min-w-0 flex-1 leading-snug">{selectedLabel}</span>
+          <span className="min-w-0 flex-1">{selectedLabel}</span>
           <CaretDownIcon
             weight="light"
             className={cn(
@@ -227,7 +220,7 @@ function FloatingSelect({
                     }}
                     className={cn(
                       "flex w-full items-center justify-between gap-3 px-4 py-3 text-left",
-                      "font-site text-[0.875rem] outline-none transition-colors duration-150 focus-visible:bg-surface",
+                      "font-display text-2xl leading-tight outline-none transition-colors duration-150 focus-visible:bg-surface",
                       isSelected
                         ? "bg-surface text-ink"
                         : "text-ink-muted hover:bg-surface hover:text-ink",
@@ -263,8 +256,8 @@ function ContactRow({
   children: React.ReactNode;
 }) {
   return (
-    <div className="grid grid-cols-[7rem_1fr] items-baseline gap-4 border-t border-hairline py-4 last:border-b">
-      <dt className="eyebrow">{label}</dt>
+    <div className="grid grid-cols-[6.5rem_1fr] items-baseline gap-2 sm:grid-cols-[7rem_1fr] sm:gap-4 border-t border-hairline py-4 last:border-b">
+      <dt className="text-[0.8125rem] text-ink-muted">{label}</dt>
       <dd className="text-[0.9375rem] text-ink">{children}</dd>
     </div>
   );
@@ -275,6 +268,14 @@ function ContactRow({
 export default function InquiryFormPage() {
   const [errors, setErrors] = useState<Partial<InquiryForm>>({});
   const [submitted, setSubmitted] = useState(false);
+  // Sent, with the button's plane still in the air.
+  const [flying, setFlying] = useState(false);
+  const flight = useRef<ReturnType<typeof setTimeout>>(undefined);
+  // The success message takes the form's height, so the page doesn't jump.
+  const panelRef = useRef<HTMLDivElement>(null);
+  const [formHeight, setFormHeight] = useState(0);
+
+  useEffect(() => () => clearTimeout(flight.current), []);
 
   const { mutate, isPending, reset } = useMutation({
     mutationFn: async (data: InquiryForm) => {
@@ -282,10 +283,21 @@ export default function InquiryFormPage() {
       return res.data;
     },
     onSuccess: (result: APIResponse) => {
-      setSubmitted(true);
-      toast.success(result.message);
-      formReset();
-      reset();
+      const finish = () => {
+        setFlying(false);
+        setSubmitted(true);
+        toast.success(result.message);
+        formReset();
+        reset();
+      };
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        finish();
+        return;
+      }
+      // Everything stays as written until the plane is gone.
+      setFormHeight(panelRef.current?.offsetHeight ?? 0);
+      setFlying(true);
+      flight.current = setTimeout(finish, FLIGHT_MS);
     },
     onError: (error) => {
       if (axios.isAxiosError(error)) {
@@ -325,15 +337,14 @@ export default function InquiryFormPage() {
     <section
       id="inquiry"
       aria-labelledby="inquiry-heading"
-      className="border-t border-hairline bg-paper py-20 font-site sm:py-28"
+      className="overflow-x-clip border-t border-hairline bg-paper py-20 font-site sm:py-28"
     >
       <div className="container-page grid grid-cols-1 items-start gap-14 lg:grid-cols-12 lg:gap-16">
         {/* ── Left: Info ── */}
         <Reveal className="lg:col-span-5">
-          <p className="eyebrow">Get in touch</p>
           <h2
             id="inquiry-heading"
-            className="display mt-4 text-[2.75rem] text-ink sm:text-6xl lg:text-7xl"
+            className="display text-[2.75rem] text-ink sm:text-6xl lg:text-7xl"
           >
             Have a question? <em>Let&apos;s talk.</em>
           </h2>
@@ -367,41 +378,53 @@ export default function InquiryFormPage() {
         {/* ── Right: Form ── */}
         <Reveal
           delay={0.1}
-          className="border border-hairline bg-surface p-6 sm:p-10 lg:col-span-7"
+          className="lg:col-span-6 lg:col-start-7"
         >
           {submitted ? (
             /* ── Success state ── */
             <div
               role="status"
-              className="flex flex-col items-start gap-5 py-10 sm:py-16"
+              style={{ minHeight: formHeight || undefined }}
+              className="flex flex-col items-start justify-end gap-5 py-10 sm:py-16 lg:justify-center"
             >
-              <CheckCircleIcon
+              <PaperPlaneTiltIcon
                 weight="light"
-                className="size-12 text-pine"
+                className="size-14 animate-[plane-land_1.1s_var(--ease-out-expo)_both] text-clay-deep motion-reduce:animate-none"
                 aria-hidden
               />
-              <h3 className="display text-5xl text-ink">
+              <h3
+                className="display animate-rise text-6xl text-ink sm:text-7xl"
+                style={{ "--i": 3 } as React.CSSProperties}
+              >
                 Inquiry <em>sent.</em>
               </h3>
-              <p className="max-w-sm text-[0.9375rem] leading-relaxed text-ink-muted">
+              <p
+                className="animate-rise max-w-sm text-[0.9375rem] leading-relaxed text-ink-muted"
+                style={{ "--i": 5 } as React.CSSProperties}
+              >
                 Thank you for reaching out. Our admissions team will contact you
                 within 24 hours.
               </p>
               <button
                 type="button"
                 onClick={() => setSubmitted(false)}
-                className={cn(siteButton({ variant: "outline", size: "md" }), "mt-2")}
+                className={cn(siteButton({ variant: "outline", size: "md" }), "animate-rise mt-2")}
+                style={{ "--i": 7 } as React.CSSProperties}
               >
                 Send another
               </button>
             </div>
           ) : (
             /* ── Form fields ── */
-            <>
-              <h3 className="font-display text-4xl text-ink">
-                Send an inquiry
-              </h3>
-              <p className="mt-2 mb-8 text-[0.8125rem] text-ink-muted">
+            <div
+              ref={panelRef}
+              inert={flying}
+              className={cn(
+                flying &&
+                  "[&_form>*:not(button)]:animate-[inquiry-leave_0.7s_ease-in-out_0.75s_both] [&_form>button]:animate-[inquiry-leave_0.4s_ease-in_1.5s_both] [&>p]:animate-[inquiry-leave_0.7s_ease-in-out_0.75s_both]",
+              )}
+            >
+              <p className="mb-8 text-[0.8125rem] text-ink-muted">
                 Fields marked <span className="text-clay-deep">*</span> are
                 required.
               </p>
@@ -412,7 +435,7 @@ export default function InquiryFormPage() {
                   e.preventDefault();
                   handleSubmit();
                 }}
-                className="flex flex-col gap-7"
+                className="flex flex-col gap-9"
               >
                 <FormField name="fullName">
                   {(field) => {
@@ -433,7 +456,7 @@ export default function InquiryFormPage() {
                   }}
                 </FormField>
 
-                <div className="grid grid-cols-1 gap-7 sm:grid-cols-2 sm:gap-6">
+                <div className="grid grid-cols-1 gap-9 sm:grid-cols-2 sm:gap-8">
                   <FormField name="phone">
                     {(field) => {
                       const fieldError = field.state.meta.errors[0]?.message;
@@ -511,32 +534,12 @@ export default function InquiryFormPage() {
                 </FormField>
 
                 {/* Submit */}
-                <button
-                  type="submit"
-                  disabled={isPending}
-                  className={cn(
-                    siteButton({ variant: "pine", size: "lg" }),
-                    "mt-2 w-full sm:w-auto sm:self-start",
-                  )}
-                >
-                  {isPending ? (
-                    <>
-                      <Spinner />
-                      Sending…
-                    </>
-                  ) : (
-                    <>
-                      Send inquiry
-                      <PaperPlaneTiltIcon
-                        weight="light"
-                        aria-hidden
-                        className="size-4 transition-transform duration-300 ease-out-expo group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5"
-                      />
-                    </>
-                  )}
-                </button>
+                <SendButton
+                  status={flying ? "sent" : isPending ? "sending" : "idle"}
+                  className="mt-2 w-full max-sm:[--tilt:-0.5deg] sm:w-auto sm:self-start"
+                />
               </form>
-            </>
+            </div>
           )}
         </Reveal>
       </div>

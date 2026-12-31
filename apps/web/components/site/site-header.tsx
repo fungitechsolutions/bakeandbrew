@@ -12,13 +12,14 @@ import { useAuthStore } from "@/store/auth";
 import { cn } from "@/lib/utils";
 import { AnnouncementBar } from "./announcement-bar";
 import { siteButton } from "./button";
+import { CoursesMenu } from "./courses-menu";
 import { SiteLogo } from "./logo";
 import { MobileNav } from "./mobile-nav";
 import { primaryNav } from "./nav-links";
 import { UserMenu } from "./user-menu";
 
 const navLink =
-  "relative flex h-16 items-center px-3 text-[0.8125rem] text-ink-muted outline-none transition-colors duration-300 hover:text-ink focus-visible:text-ink after:absolute after:inset-x-3 after:bottom-[18px] after:h-px after:origin-left after:scale-x-0 after:bg-current after:transition-transform after:duration-500 after:ease-out-expo hover:after:scale-x-100 focus-visible:after:scale-x-100 aria-[current=page]:text-ink aria-[current=page]:after:scale-x-100";
+  "relative flex h-16 items-center px-3.5 font-display text-[1.375rem] leading-none text-ink/75 outline-none transition-colors duration-300 hover:text-ink focus-visible:text-ink after:absolute after:inset-x-3.5 after:bottom-[16px] after:h-0.5 after:origin-left after:scale-x-0 after:bg-clay after:transition-transform after:duration-500 after:ease-out-expo hover:after:scale-x-100 focus-visible:after:scale-x-100 aria-[current=page]:text-ink aria-[current=page]:after:scale-x-100";
 
 /**
  * The public site chrome: announcement ticker, then a sticky header that sits
@@ -103,13 +104,21 @@ export function SiteHeader() {
             <ul className="flex items-center">
               {primaryNav.map((link) => (
                 <li key={link.href}>
-                  <Link
-                    href={link.href}
-                    aria-current={pathname === link.href ? "page" : undefined}
-                    className={navLink}
-                  >
-                    {link.label}
-                  </Link>
+                  {link.href === "/courses" ? (
+                    <CoursesMenu
+                      href={link.href}
+                      label={link.label}
+                      current={pathname === link.href}
+                      className={navLink}
+                    />
+                  ) : (
+                    <Link
+                      href={link.href}
+                      className={navLink}
+                    >
+                      {link.label}
+                    </Link>
+                  )}
                 </li>
               ))}
             </ul>
@@ -129,13 +138,13 @@ export function SiteHeader() {
               <div className="hidden items-center gap-4 lg:flex">
                 <Link
                   href="/auth/login"
-                  className="link-underline text-[0.8125rem] text-ink outline-none"
+                  className="link-underline font-display text-[1.375rem] leading-none text-ink outline-none"
                 >
                   Log in
                 </Link>
                 <Link
                   href="/auth/signup"
-                  className={siteButton({ variant: "pine", size: "sm" })}
+                  className={siteButton({ variant: "ticket", size: "sm" })}
                 >
                   Sign up
                 </Link>

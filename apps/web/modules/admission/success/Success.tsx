@@ -5,9 +5,6 @@ import { useRouter } from "next/navigation";
 import Image from "next/image";
 import {
   AlertTriangle,
-  Check,
-  CheckCircle2,
-  Copy,
   Phone,
   Printer,
   User,
@@ -15,7 +12,8 @@ import {
 import PrintAdmissionForm, { PrintAdmissionData } from "../PrintAdmissionForm";
 import { siteInfo } from "@/utils/site-info";
 import { useAdmissionStore } from "@/store/useAdmissionStore";
-import { Breadcrumbs } from "@/components/site/breadcrumbs";
+import { useCoffeeFlood } from "@/store/useCoffeeFlood";
+import { ReferenceTicket } from "./ReferenceTicket";
 import {
   admissionCalloutClass,
   admissionPrimaryBtnClass,
@@ -75,7 +73,7 @@ function buildPrintData(student: SubmittedAdmission): PrintAdmissionData {
 function SummaryRow({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-start justify-between gap-4 border-b border-hairline py-3 last:border-0">
-      <span className="font-label text-[0.6875rem] tracking-[0.16em] text-ink-muted uppercase">
+      <span className="text-[0.8125rem] text-ink-muted">
         {label}
       </span>
       <span className="max-w-[68%] text-right font-site text-[0.875rem] leading-snug [overflow-wrap:anywhere] text-ink">
@@ -108,6 +106,8 @@ export default function AdmissionSuccessPage() {
   const [hasPrinted, setHasPrinted] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [copied, setCopied] = useState(false);
+  const drainCoffee = useCoffeeFlood((s) => s.drain);
+  const [flooded] = useState(() => useCoffeeFlood.getState().source !== null);
 
   useEffect(() => {
     setTimeout(() => setMounted(true), 0);
@@ -119,6 +119,14 @@ export default function AdmissionSuccessPage() {
       router.replace("/admission");
     }
   }, [submittedStudent, router, mounted]);
+
+  // The page is up behind the coffee: let it drain. The first render is empty,
+  // so the router's own scroll to the top has nothing to go to.
+  useEffect(() => {
+    if (!mounted) return;
+    window.scrollTo({ top: 0, behavior: "instant" });
+    drainCoffee();
+  }, [mounted, drainCoffee]);
 
   if (!mounted || !submittedStudent) return null;
 
@@ -146,31 +154,11 @@ export default function AdmissionSuccessPage() {
       <main className="bg-paper pt-10 pb-20 font-site sm:pt-14 sm:pb-28">
         <div className="container-page">
           <div className="mx-auto max-w-6xl">
-            <Breadcrumbs
-              className="animate-rise"
-              items={[
-                { label: "Home", href: "/" },
-                { label: "Admission" },
-                { label: "Received" },
-              ]}
-            />
-
             {/* Hero */}
-            <div className="mt-10 mb-12 grid gap-10 lg:mb-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] lg:items-end lg:gap-16">
-              <div className="max-w-2xl">
-                <p
-                  className="eyebrow animate-rise flex items-center gap-2"
-                  style={{ "--i": 1 } as React.CSSProperties}
-                >
-                  <CheckCircle2
-                    aria-hidden
-                    className="h-3.5 w-3.5 text-pine"
-                    strokeWidth={1.75}
-                  />
-                  Application received
-                </p>
+            <div className="mb-12 grid gap-10 lg:mb-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] lg:items-end lg:gap-16">
+              <div className="max-w-3xl">
                 <h1
-                  className="display animate-rise mt-4 text-[clamp(3rem,7vw,5.5rem)] text-ink"
+                  className="display animate-rise text-[clamp(3.5rem,8.5vw,7.5rem)] text-ink"
                   style={{ "--i": 2 } as React.CSSProperties}
                 >
                   You&apos;re in the queue, <em>{firstName}.</em>
@@ -185,35 +173,16 @@ export default function AdmissionSuccessPage() {
                 </p>
               </div>
 
-              <div
-                className="animate-rise border border-hairline bg-surface px-6 py-5 sm:px-7"
-                style={{ "--i": 4 } as React.CSSProperties}
-              >
-                <p className="eyebrow">Your reference number</p>
-                <div className="mt-3 flex items-center justify-between gap-3">
-                  <p className="font-label text-[1.375rem] tracking-[0.04em] break-all text-ink tabular-nums sm:text-[1.5rem]">
-                    {student.referenceNo}
-                  </p>
-                  <button
-                    type="button"
-                    onClick={handleCopyRef}
-                    className="flex size-10 shrink-0 items-center justify-center border border-hairline bg-paper text-ink-muted outline-none transition-colors duration-300 hover:border-ink/60 hover:text-ink focus-visible:ring-2 focus-visible:ring-clay"
-                    aria-label={
-                      copied ? "Reference number copied" : "Copy reference number"
-                    }
-                  >
-                    {copied ? (
-                      <Check className="h-4 w-4 text-pine" strokeWidth={2} />
-                    ) : (
-                      <Copy className="h-4 w-4" strokeWidth={1.5} />
-                    )}
-                  </button>
-                </div>
-                <p className="mt-2 text-[0.75rem] text-ink-muted">
-                  Submitted {formatDate(student.createdAt)} · FY{" "}
-                  {student.fiscalYear}
-                </p>
-              </div>
+              <ReferenceTicket
+                referenceNo={student.referenceNo}
+                name={student.fullName}
+                courses={student.courses.map(capitalize).join(", ")}
+                shift={`${capitalize(student.shift)} shift · ${student.shiftTime}`}
+                submitted={`Submitted ${formatDate(student.createdAt)} · FY ${student.fiscalYear}`}
+                copied={copied}
+                onCopy={handleCopyRef}
+                late={flooded}
+              />
             </div>
 
             <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start lg:gap-12">
@@ -226,10 +195,9 @@ export default function AdmissionSuccessPage() {
                 >
                   <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
                     <div>
-                      <p className="eyebrow">Before you go</p>
                       <h2
                         id="print-heading"
-                        className="display mt-3 text-4xl text-ink"
+                        className="display text-5xl text-ink"
                       >
                         Print or save as <em>PDF.</em>
                       </h2>
@@ -278,22 +246,19 @@ export default function AdmissionSuccessPage() {
 
                 {/* Next steps */}
                 <section aria-labelledby="next-steps-heading">
-                  <p id="next-steps-heading" className="eyebrow">
+                  <h2
+                    id="next-steps-heading"
+                    className="font-display text-4xl text-ink"
+                  >
                     What happens next
-                  </p>
+                  </h2>
                   <ol className="mt-5 grid grid-cols-1 border-t border-hairline sm:grid-cols-3">
                     {NEXT_STEPS.map(({ title, body }, index) => (
                       <li
                         key={title}
                         className="border-b border-hairline py-5 sm:border-b-0 sm:py-6 sm:pr-5 sm:not-first:border-l sm:not-first:pl-5"
                       >
-                        <p
-                          aria-hidden
-                          className="font-label text-[0.6875rem] tracking-[0.16em] text-clay-deep tabular-nums"
-                        >
-                          {String(index + 1).padStart(2, "0")}
-                        </p>
-                        <p className="mt-3 font-display text-[1.375rem] leading-tight text-ink">
+                        <p className="font-display text-2xl leading-tight text-ink">
                           {title}
                         </p>
                         <p className="mt-1.5 text-[0.8125rem] leading-relaxed break-words text-ink-muted">
@@ -373,7 +338,7 @@ export default function AdmissionSuccessPage() {
                 </div>
 
                 <div className="flex items-center justify-between border-t border-hairline bg-surface px-5 py-3">
-                  <span className="font-label text-[0.6875rem] tracking-[0.16em] text-ink-muted uppercase">
+                  <span className="text-[0.8125rem] text-ink-muted">
                     Fiscal year
                   </span>
                   <span className="font-label text-[0.875rem] text-ink tabular-nums">

@@ -10,10 +10,11 @@ export function CertificateVerificationSkeleton() {
       className="bg-paper font-site"
     >
       <section className="container-page pt-10 pb-12 sm:pt-14 sm:pb-16">
-        <div className={cn(bone, "h-3 w-48")} />
-        <div className="mt-10 max-w-3xl">
-          <div className={cn(bone, "h-3 w-36")} />
-          <div className={cn(bone, "mt-5 h-14 w-4/5 max-w-xl sm:h-20")} />
+        <div className="max-w-4xl">
+          <div
+            className={cn(bone, "h-[clamp(6.65rem,17vw,15.2rem)] w-4/5")}
+          />
+          <div className={cn(bone, "mt-6 h-5 w-40")} />
           <div className={cn(bone, "mt-6 h-4 w-full max-w-xl")} />
           <div className={cn(bone, "mt-2 h-4 w-3/4 max-w-md")} />
         </div>

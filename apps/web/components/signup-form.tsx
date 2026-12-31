@@ -83,13 +83,12 @@ export function SignupForm({
         e.preventDefault();
         handleSubmit();
       }}
-      className={cn("w-full max-w-sm", className)}
+      className={cn("w-full max-w-md", className)}
       {...props}
     >
       <div className="mb-10 space-y-3">
-        <p className="eyebrow animate-rise">Join the academy</p>
         <h1
-          className="display animate-rise text-5xl text-ink sm:text-6xl"
+          className="display animate-rise text-6xl text-ink sm:text-7xl xl:text-8xl"
           style={{ "--i": 1 } as React.CSSProperties}
         >
           Create your <em>account.</em>
@@ -185,8 +184,8 @@ export function SignupForm({
         type="submit"
         disabled={isPending}
         className={cn(
-          siteButton({ variant: "pine", size: "lg" }),
-          "mt-10 w-full",
+          siteButton({ variant: "ticket", size: "lg" }),
+          "mt-10 w-full [--tilt:-0.4deg]",
         )}
       >
         {isPending ? <Spinner /> : "Create account"}

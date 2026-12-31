@@ -181,7 +181,17 @@ export default function AlreadySubmitted({
     <main className="bg-paper pt-12 pb-20 font-site sm:pt-16 sm:pb-28">
       <div className="container-page grid grid-cols-1 gap-14 lg:grid-cols-12 lg:gap-16">
         <div className="lg:col-span-6">
-          <p className="eyebrow animate-rise flex items-center gap-3">
+          <h1
+            className="display animate-rise text-[clamp(3.5rem,9vw,8rem)] text-ink"
+            style={rise(1)}
+          >
+            {config.headline(firstName)}
+          </h1>
+
+          <p
+            className="animate-rise mt-7 flex items-center gap-3 text-base text-ink"
+            style={rise(1)}
+          >
             <span className="relative flex size-2 shrink-0" aria-hidden>
               {status === "pending" ? (
                 <span
@@ -201,15 +211,8 @@ export default function AlreadySubmitted({
             {config.eyebrow}
           </p>
 
-          <h1
-            className="display animate-rise mt-6 text-[clamp(3rem,7vw,5.5rem)] text-ink"
-            style={rise(1)}
-          >
-            {config.headline(firstName)}
-          </h1>
-
           <p
-            className="animate-rise mt-6 max-w-md text-[1rem] leading-relaxed text-ink-muted"
+            className="animate-rise mt-3 max-w-md text-[1rem] leading-relaxed text-ink-muted"
             style={rise(2)}
           >
             {config.subCopy}
@@ -219,7 +222,7 @@ export default function AlreadySubmitted({
             className="animate-rise mt-10 grid max-w-md grid-cols-[7rem_1fr] items-baseline gap-4 border-y border-hairline py-4"
             style={rise(3)}
           >
-            <dt className="eyebrow">Submitted</dt>
+            <dt className="text-[0.8125rem] text-ink-muted">Submitted</dt>
             <dd className="text-[0.9375rem] text-ink">{formattedDate}</dd>
           </dl>
 
@@ -230,7 +233,7 @@ export default function AlreadySubmitted({
             {showDashboardCTA && (
               <Link
                 href="/dashboard"
-                className={siteButton({ variant: "pine", size: "lg" })}
+                className={siteButton({ variant: "ticket", size: "lg" })}
               >
                 Go to dashboard
                 <ButtonArrow />
@@ -246,22 +249,19 @@ export default function AlreadySubmitted({
         </div>
 
         <div className="lg:col-span-5 lg:col-start-8">
-          <p className="eyebrow animate-rise" style={rise(2)}>
+          <h2
+            className="animate-rise font-display text-4xl text-ink"
+            style={rise(2)}
+          >
             {status === "rejected" ? "Your options" : "What happens next"}
-          </p>
+          </h2>
           <ol className="mt-6 border-t border-hairline">
             {steps.map((step, i) => (
               <li
                 key={step.label}
-                className="animate-rise grid grid-cols-[3rem_1fr] gap-x-4 border-b border-hairline py-6"
+                className="animate-rise border-b border-hairline py-6"
                 style={rise(3 + i)}
               >
-                <span
-                  aria-hidden
-                  className="font-label text-[0.75rem] tracking-[0.08em] text-clay-deep tabular-nums"
-                >
-                  {String(i + 1).padStart(2, "0")}
-                </span>
                 <div>
                   <p className="font-display text-2xl leading-tight text-ink">
                     {step.label}

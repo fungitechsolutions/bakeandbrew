@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import {
-  ArrowRightIcon,
   SignOutIcon,
   SquaresFourIcon,
   XIcon,
@@ -13,6 +13,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { cn } from "@/lib/utils";
 import { siteInfo } from "@/utils/site-info";
 import { siteButton } from "./button";
+import { cutouts } from "./cutouts";
 import { SiteLogo } from "./logo";
 import { primaryNav } from "./nav-links";
 import { UserAvatar } from "./user-menu";
@@ -88,25 +89,39 @@ export function MobileNav({
         aria-modal="true"
         aria-label="Site menu"
         className={cn(
-          "absolute inset-y-0 right-0 flex w-full flex-col bg-paper transition-transform duration-500 ease-out-expo sm:max-w-sm sm:border-l sm:border-hairline",
+          "absolute inset-y-0 right-0 flex w-full flex-col overflow-clip bg-pine text-paper transition-transform duration-500 ease-out-expo sm:max-w-md",
           open ? "translate-x-0" : "translate-x-full",
         )}
       >
-        <div className="flex h-(--header-h) shrink-0 items-center justify-between border-b border-hairline px-4 sm:px-6">
-          <SiteLogo onClick={onClose} />
+        <Image
+          src={cutouts.cup}
+          alt=""
+          width={720}
+          height={720}
+          unoptimized
+          className={cn(
+            "pointer-events-none absolute -right-28 bottom-20 w-72 transition-[rotate] duration-1000 ease-out-expo motion-reduce:transition-none",
+            open ? "-rotate-12" : "rotate-45",
+          )}
+        />
+
+        <div className="relative flex h-(--header-h) shrink-0 items-center justify-between px-4 sm:px-6">
+          <SiteLogo tone="light" onClick={onClose} />
           <button
             ref={closeRef}
             type="button"
             onClick={onClose}
             aria-label="Close menu"
-            className={siteButton({ variant: "ghost", size: "icon" })}
+            className={cn(
+              siteButton({ variant: "ghost", size: "icon" }),
+              "text-paper hover:bg-white/10",
+            )}
           >
             <XIcon weight="light" className="size-5" />
           </button>
         </div>
 
-        <nav aria-label="Mobile" className="flex-1 overflow-y-auto overscroll-contain px-4 py-8 sm:px-6">
-          <p className="eyebrow mb-5">Explore</p>
+        <nav aria-label="Mobile" className="relative flex-1 overflow-y-auto overscroll-contain px-4 py-6 sm:px-6">
           <ul key={openCount} className="space-y-1">
             {primaryNav.map((link, i) => (
               <li
@@ -117,43 +132,36 @@ export function MobileNav({
                 <Link
                   href={link.href}
                   onClick={onClose}
-                  className="group flex items-baseline justify-between gap-4 border-b border-hairline py-3 outline-none"
+                  className="block py-1 font-display text-[clamp(3rem,15vw,4rem)] leading-none tracking-[-0.02em] outline-none hover:italic focus-visible:italic"
                 >
-                  <span className="font-display text-4xl leading-tight text-ink transition-colors group-hover:text-pine group-focus-visible:text-pine">
-                    {link.label}
-                  </span>
-                  <ArrowRightIcon
-                    weight="light"
-                    className="size-4 shrink-0 text-ink-muted transition-transform duration-300 group-hover:translate-x-1"
-                  />
+                  {link.label}
                 </Link>
               </li>
             ))}
           </ul>
 
-          <div className="mt-10 space-y-1 text-[0.8125rem] text-ink-muted">
-            <p className="eyebrow mb-3">Visit us</p>
+          <div className="mt-8 max-w-44 space-y-1 text-[0.8125rem] text-paper/80">
             <p>{siteInfo.contact.address}</p>
             <p>{siteInfo.contact.phone}</p>
             <p>{siteInfo.contact.officeHours}</p>
           </div>
         </nav>
 
-        <div className="shrink-0 border-t border-hairline bg-surface px-4 py-5 sm:px-6">
+        <div className="relative shrink-0 border-t border-white/15 bg-pine px-4 py-5 sm:px-6">
           {user ? (
             <div className="space-y-4">
               <div className="flex items-center gap-3">
-                <UserAvatar user={user} className="size-10" />
+                <UserAvatar user={user} className="size-10 ring-1 ring-white/30" />
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-medium text-ink">{user.name}</p>
-                  <p className="truncate text-xs text-ink-muted">{user.email}</p>
+                  <p className="truncate text-sm font-medium">{user.name}</p>
+                  <p className="truncate text-xs text-paper/70">{user.email}</p>
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <Link
                   href={dashboardHref}
                   onClick={onClose}
-                  className={siteButton({ variant: "pine", size: "md" })}
+                  className={siteButton({ variant: "ticket-light", size: "md" })}
                 >
                   <SquaresFourIcon weight="light" className="size-4" />
                   Dashboard
@@ -185,7 +193,7 @@ export function MobileNav({
               <Link
                 href="/auth/signup"
                 onClick={onClose}
-                className={siteButton({ variant: "pine", size: "md" })}
+                className={siteButton({ variant: "ticket-light", size: "md" })}
               >
                 Sign up
               </Link>
